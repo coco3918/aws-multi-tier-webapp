@@ -47,15 +47,14 @@ aws-multi-tier-webapp/
 
 ```
 Employee (User - Browser/Form)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v
+              |
  ┌───────────────────────────┐
  │ Amazon CloudFront         │
  │ - CDN for caching content │
  │ - Routes requests globally│
  └─────────────┬─────────────┘
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v
+               |
+               |
  ┌───────────────────────────────────────────────┐
  │ Amazon VPC (Virtual Private Cloud)            │
  │                                               │
