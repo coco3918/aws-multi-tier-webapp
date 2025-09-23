@@ -1,26 +1,22 @@
 # **AWS Multi-Tier Web Application**
 
 ## Project Overview
-This project demonstrates a professional **AWS multi-tier web application**, designed for high availability, security, and scalability. Users can submit their name and email through a PHP form, which stores the data in a **MySQL RDS database**.
+This project demonstrates a professional **AWS multi-tier web application**, designed for high availability, security, and scalability, and fault tolerance** in mind. It showcases core cloud engineering skills: infrastructure as code, automation, CI/CD readiness, and secure architecture design. Users can submit their name and email through a PHP form, which stores the data in a **MySQL RDS database**.
 
-* **VPC with public and private subnets**
-* **NAT Gateway** for controlled outbound access
-* **EC2 instances** running Apache, PHP, and MySQL
-* **Auto Scaling Group (ASG)** for horizontal scaling
-* **Application Load Balancer (ALB)**
-* **CloudFront** CDN for caching and edge security
-* **Parameterized deployment scripts** for modular and reusable deployments
-
-## Architecture Overview
-**Three-Tier Architecture**:
-
-1. **Presentation Layer**: `createUser.html` form `insert.php` (handles user submission to RDS), served via CloudFront + ALB
-2. **Application Layer**: EC2 instances running PHP & Apache, Auto Scaling Group
-3. **Database Layer**: RDS MySQL in private subnet, accessible only from web servers
-4. **Scripts**: Parameterized shell scripts to provision **network, EC2, scaling, and CDN**
-5. **Terraform**: Orchestrates all scripts and resources in a single deployment
 ---
+## 🚀 Features
+- Static + dynamic web application hosted on **Amazon EC2 (Apache + PHP)** 
+- **Amazon CloudFront** for global content delivery and caching
+- **Amazon VPC** with public and private subnets for secure, isolated networking
+- **NAT Gateway** for controlled outbound access  
+- **Auto Scaling Group (ASG)** managing the EC2 fleet
+- **Application Load Balancer (ALB)**
+- **Amazon RDS (MySQL)** in Multi-AZ mode for high availability
+- End-to-end **user interaction flow** (`createUser` API)
+- Highly available across multiple Availability Zones (AZs)
+- **Parameterized deployment scripts** for modular and reusable deployments
 
+---
 ## Project Files
 
 ```
@@ -34,7 +30,78 @@ aws-multi-tier-webapp/
 ```
 
 ---
+## Architecture Services Overview
+**Three-Tier Architecture**:
 
+1. **Presentation Layer**: `createUser.html` form `insert.php` (handles user submission to RDS), served via CloudFront + ALB
+2. **Application Layer**: EC2 instances running PHP & Apache, Auto Scaling Group
+3. **Database Layer**: RDS MySQL in private subnet, accessible only from web servers
+4. **Scripts**: Parameterized shell scripts to provision **network, EC2, scaling, and CDN**
+5. **Terraform**: Orchestrates all scripts and resources in a single deployment
+---
+## Architecture Overview
+
+![AWS Webapp Architecture](images/architecture_diagram.png)
+
+### Diagram (Text Representation)
+
+```
+Employee (User - Browser/Form)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v
+ ┌───────────────────────────┐
+ │ Amazon CloudFront         │
+ │ - CDN for caching content │
+ │ - Routes requests globally│
+ └─────────────┬─────────────┘
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v
+ ┌───────────────────────────────────────────────┐
+ │ Amazon VPC (Virtual Private Cloud)            │
+ │                                               │
+ │  Public Subnets (Multi-AZ)                    │
+ │   ┌────────────────────┐   ┌────────────────────┐
+ │   │ EC2 (Apache+PHP)   │   │ EC2 (Apache+PHP)   │
+ │   │ in us-east-1a      │   │ in us-east-1b      │
+ │   │ Runs:              │   │ Runs:              │
+ │   │  - index.html      │   │  - insert.php      │
+ │   │  - createUser API  │   │  - createUser API  │
+ │   └────────────────────┘   └────────────────────┘
+ │        ^                        ^
+ │        |                        |
+ │        └────────────┬───────────┘
+ │                     |
+ │        Managed by Auto Scaling Group (ASG)
+ │        - Uses custom AMI
+ │        - Scales in/out based on CPU/utilization
+ │                                               │
+ │  Private Subnets (Multi-AZ)
+ │   ┌────────────────────┐   ┌────────────────────┐
+ │   │ RDS (MySQL - AZ A) │   │ RDS (Standby - AZ B)│
+ │   │ Primary DB         │   │ Synchronous replica │
+ │   └────────────────────┘   └────────────────────┘
+ │                                               │
+ └───────────────────────────────────────────────┘
+---
+## 📡 User Interaction Flow
+
+1. **Employee opens app** → Web UI (via CloudFront).
+2. **Form/API call (`/createUser`)** → Request routed to EC2 instance running Apache + PHP.
+3. **Backend logic (insert.php)** inserts record into **Amazon RDS MySQL**.
+4. **Auto Scaling** ensures web tier can handle demand.
+5. **Multi-AZ** setup provides fault tolerance across Availability Zones.
+
+**Sample API Request (conceptual):**
+
+```http
+POST /createUser
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com"
+}
+---
 ## Deployment Steps
 
 See **deployment\_steps.md** for a **step-by-step guide**, including:
